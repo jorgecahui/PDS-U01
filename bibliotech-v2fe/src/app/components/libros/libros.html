@@ -1,0 +1,76 @@
+<div class="contenedor">
+
+  <div class="tarjeta">
+    <h2>Registrar libro</h2>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+
+      <div class="campo">
+        <label for="isbn">ISBN</label>
+        <input id="isbn" type="text" formControlName="isbn">
+        @if (enviado() && form.controls.isbn.hasError('required')) {
+          <small class="error-campo" id="error-isbn">El ISBN es obligatorio</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="titulo">Título</label>
+        <input id="titulo" type="text" formControlName="titulo">
+        @if (enviado() && form.controls.titulo.hasError('required')) {
+          <small class="error-campo" id="error-titulo">El título es obligatorio</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="autor">Autor</label>
+        <input id="autor" type="text" formControlName="autor">
+        @if (enviado() && form.controls.autor.hasError('required')) {
+          <small class="error-campo" id="error-autor">El autor es obligatorio</small>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="ejemplares">Ejemplares disponibles</label>
+        <input id="ejemplares" type="number" formControlName="ejemplares">
+        @if (enviado() && form.controls.ejemplares.hasError('min')) {
+          <small class="error-campo" id="error-ejemplares">Los ejemplares no pueden ser negativos</small>
+        }
+        @if (enviado() && form.controls.ejemplares.hasError('required')) {
+          <small class="error-campo" id="error-ejemplares">Los ejemplares son obligatorios</small>
+        }
+      </div>
+
+      <button id="btnGuardarLibro" type="submit" class="btn-registrar">Registrar libro</button>
+    </form>
+
+    @if (mensaje()) {
+      <div id="resultado" class="resultado" [class.correcto]="!esError()" [class.error]="esError()">
+        {{ mensaje() }}
+      </div>
+    }
+  </div>
+
+  <div class="tarjeta ancha">
+    <h2>Catálogo de libros</h2>
+    <table id="tablaLibros">
+      <thead>
+        <tr><th>ID</th><th>ISBN</th><th>Título</th><th>Autor</th><th>Ejemplares</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        @for (l of libros(); track l.id) {
+          <tr class="fila-libro">
+            <td>{{ l.id }}</td>
+            <td>{{ l.isbn }}</td>
+            <td>{{ l.titulo }}</td>
+            <td>{{ l.autor }}</td>
+            <td class="ejemplares">{{ l.ejemplaresDisponibles }}</td>
+            <td>{{ l.estado }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6">No hay libros registrados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+</div>

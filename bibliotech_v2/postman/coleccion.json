@@ -1,0 +1,492 @@
+{
+  "info": {
+    "name": "BiblioTech API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Registrar libro (201)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('isbn','ISBN-'+Date.now());",
+              "pm.collectionVariables.set('dni',String(Date.now()).slice(-8));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201',()=>pm.response.to.have.status(201));",
+              "const b=pm.response.json();",
+              "pm.test('estado DISPONIBLE',()=>pm.expect(b.estado).to.eql('DISPONIBLE'));",
+              "pm.test('tiene id',()=>pm.expect(b.id).to.be.a('number'));",
+              "pm.collectionVariables.set('libroId',b.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/libros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "libros"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isbn\": \"{{isbn}}\", \"titulo\": \"Clean Code\", \"autor\": \"Robert Martin\", \"ejemplaresDisponibles\": 2}"
+        }
+      }
+    },
+    {
+      "name": "02 Listar libros (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('es lista con el libro creado',()=>pm.expect(pm.response.json().some(l=>l.isbn===pm.collectionVariables.get('isbn'))).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/libros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "libros"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 Libro sin ISBN (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400',()=>pm.response.to.have.status(400));",
+              "pm.test('mensaje ISBN',()=>pm.expect(pm.response.json().mensaje).to.include('ISBN'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/libros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "libros"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\": \"X\", \"autor\": \"Y\", \"ejemplaresDisponibles\": 1}"
+        }
+      }
+    },
+    {
+      "name": "04 Libro con ISBN duplicado (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400',()=>pm.response.to.have.status(400));",
+              "pm.test('mensaje duplicado',()=>pm.expect(pm.response.json().mensaje).to.include('registrado'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/libros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "libros"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isbn\": \"{{isbn}}\", \"titulo\": \"X\", \"autor\": \"Y\", \"ejemplaresDisponibles\": 1}"
+        }
+      }
+    },
+    {
+      "name": "05 Libro con ejemplares negativos (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400',()=>pm.response.to.have.status(400));",
+              "pm.test('mensaje ejemplares',()=>pm.expect(pm.response.json().mensaje).to.include('negativos'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/libros",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "libros"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isbn\": \"{{isbn}}-neg\", \"titulo\": \"X\", \"autor\": \"Y\", \"ejemplaresDisponibles\": -1}"
+        }
+      }
+    },
+    {
+      "name": "06 Registrar estudiante (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201',()=>pm.response.to.have.status(201));",
+              "const b=pm.response.json();",
+              "pm.test('estado ACTIVO',()=>pm.expect(b.estado).to.eql('ACTIVO'));",
+              "pm.collectionVariables.set('estudianteId',b.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/estudiantes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "estudiantes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Ana Quispe\", \"dni\": \"{{dni}}\"}"
+        }
+      }
+    },
+    {
+      "name": "07 Estudiante sin DNI (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400',()=>pm.response.to.have.status(400));",
+              "pm.test('mensaje DNI',()=>pm.expect(pm.response.json().mensaje).to.include('DNI'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/estudiantes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "estudiantes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nombre\": \"Sin Dni\"}"
+        }
+      }
+    },
+    {
+      "name": "08 Registrar préstamo (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201',()=>pm.response.to.have.status(201));",
+              "const b=pm.response.json();",
+              "pm.test('préstamo ACTIVO',()=>pm.expect(b.estado).to.eql('ACTIVO'));",
+              "pm.test('libro bajó a 1 ejemplar',()=>pm.expect(b.libro.ejemplaresDisponibles).to.eql(1));",
+              "pm.collectionVariables.set('prestamoId',b.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/prestamos?estudianteId={{estudianteId}}&libroId={{libroId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "prestamos"
+          ],
+          "query": [
+            {
+              "key": "estudianteId",
+              "value": "{{estudianteId}}"
+            },
+            {
+              "key": "libroId",
+              "value": "{{libroId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 Préstamo con libro inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 404',()=>pm.response.to.have.status(404));",
+              "pm.test('mensaje libro',()=>pm.expect(pm.response.json().mensaje).to.include('libro'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/prestamos?estudianteId={{estudianteId}}&libroId=999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "prestamos"
+          ],
+          "query": [
+            {
+              "key": "estudianteId",
+              "value": "{{estudianteId}}"
+            },
+            {
+              "key": "libroId",
+              "value": "999999"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 Devolver préstamo (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200',()=>pm.response.to.have.status(200));",
+              "const b=pm.response.json();",
+              "pm.test('estado DEVUELTO',()=>pm.expect(b.estado).to.eql('DEVUELTO'));",
+              "pm.test('libro volvió a 2',()=>pm.expect(b.libro.ejemplaresDisponibles).to.eql(2));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/prestamos/{{prestamoId}}/devolucion",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "prestamos",
+            "{{prestamoId}}",
+            "devolucion"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 Devolver otra vez (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400',()=>pm.response.to.have.status(400));",
+              "pm.test('ya devuelto',()=>pm.expect(pm.response.json().mensaje).to.include('devuelto'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/prestamos/{{prestamoId}}/devolucion",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "prestamos",
+            "{{prestamoId}}",
+            "devolucion"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 Devolver préstamo inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 404',()=>pm.response.to.have.status(404));",
+              "pm.test('mensaje préstamo',()=>pm.expect(pm.response.json().mensaje).to.include('préstamo'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/prestamos/999999/devolucion",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "prestamos",
+            "999999",
+            "devolucion"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

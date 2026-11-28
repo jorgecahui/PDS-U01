@@ -1,0 +1,5 @@
+.encabezado { background: #173b67; color: white; padding: 24px 40px; font-family: Arial, sans-serif; }
+.encabezado h1 { margin: 0; font-size: 30px; }
+.encabezado p { margin: 5px 0 12px; font-size: 14px; }
+nav a { color: #cfe0f5; margin-right: 18px; text-decoration: none; font-weight: bold; }
+nav a.activo { color: white; border-bottom: 2px solid white; }

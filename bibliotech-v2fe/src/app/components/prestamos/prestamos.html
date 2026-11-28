@@ -1,0 +1,50 @@
+<div class="contenedor">
+
+  <div class="tarjeta">
+    <h2>Registrar estudiante</h2>
+    <form [formGroup]="formEstudiante" (ngSubmit)="registrarEstudiante()">
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" formControlName="nombre">
+      </div>
+      <div class="campo">
+        <label for="dni">DNI</label>
+        <input id="dni" type="text" formControlName="dni">
+      </div>
+      <button id="btnRegistrarEstudiante" type="submit" class="btn-validar">Registrar estudiante</button>
+    </form>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Registrar préstamo</h2>
+    <form [formGroup]="formPrestamo" (ngSubmit)="registrarPrestamo()">
+      <div class="campo">
+        <label for="estudianteId">ID Estudiante</label>
+        <input id="estudianteId" type="number" formControlName="estudianteId">
+      </div>
+      <div class="campo">
+        <label for="libroId">ID Libro</label>
+        <input id="libroId" type="number" formControlName="libroId">
+      </div>
+      <button id="btnRegistrar" type="submit" class="btn-registrar">Registrar préstamo</button>
+    </form>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Devolver libro</h2>
+    <form [formGroup]="formDevolucion" (ngSubmit)="devolver()">
+      <div class="campo">
+        <label for="prestamoId">ID Préstamo</label>
+        <input id="prestamoId" type="number" formControlName="prestamoId">
+      </div>
+      <button id="btnDevolver" type="submit" class="btn-devolver">Devolver libro</button>
+    </form>
+
+    @if (mensaje()) {
+      <div id="resultado" class="resultado" [class.correcto]="!esError()" [class.error]="esError()">
+        {{ mensaje() }}
+      </div>
+    }
+  </div>
+
+</div>
