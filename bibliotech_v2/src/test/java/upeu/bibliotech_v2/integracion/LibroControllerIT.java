@@ -3,6 +3,7 @@ package upeu.bibliotech_v2.integracion;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -61,6 +62,26 @@ class LibroControllerIT {
                         .content("{\"titulo\":\"X\",\"autor\":\"Y\",\"ejemplaresDisponibles\":1}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensaje").value("El ISBN es obligatorio"));
+    }
+
+    @Test
+    void obtener_existe_devuelve200() throws Exception {
+        when(libroService.obtener(1L)).thenReturn(new Libro("111", "Clean Code", "Martin", 3));
+
+        mockMvc.perform(get("/api/libros/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.titulo").value("Clean Code"))
+                .andExpect(jsonPath("$.estado").value("DISPONIBLE"));
+    }
+
+    @Test
+    void registrar_duplicadoEnBase_devuelve400() throws Exception {
+        when(libroService.registrar(any(Libro.class)))
+                .thenThrow(new DataIntegrityViolationException("isbn duplicado"));
+
+        mockMvc.perform(post("/api/libros").contentType(MediaType.APPLICATION_JSON).content(JSON_VALIDO))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("Datos duplicados o inválidos"));
     }
 
     @Test

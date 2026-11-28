@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Prestamo } from '../../services/prestamo';
 import { EstudianteService } from '../../services/estudiante.service';
 import { mensajeDeError } from '../../services/mensaje-error';
+import { requeridoSinEspacios } from '../../services/validadores';
 
 @Component({
   selector: 'app-prestamos',
@@ -19,8 +20,8 @@ export class Prestamos {
   readonly esError = signal(false);
 
   readonly formEstudiante = new FormGroup({
-    nombre: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    dni: new FormControl('', { nonNullable: true, validators: [Validators.required] })
+    nombre: new FormControl('', { nonNullable: true, validators: [requeridoSinEspacios] }),
+    dni: new FormControl('', { nonNullable: true, validators: [requeridoSinEspacios] })
   });
 
   readonly formPrestamo = new FormGroup({
@@ -38,7 +39,7 @@ export class Prestamos {
       return;
     }
     const { nombre, dni } = this.formEstudiante.getRawValue();
-    this.estudianteService.registrar(nombre, dni).subscribe({
+    this.estudianteService.registrar(nombre.trim(), dni.trim()).subscribe({
       next: (e) => {
         this.mostrar(`Estudiante registrado con ID ${e.id}.`, false);
         this.formPrestamo.patchValue({ estudianteId: e.id });

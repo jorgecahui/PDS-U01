@@ -1,7 +1,7 @@
 // Flujo 3: prestar un libro y ver bajar sus ejemplares
 describe('Flujo 3 - prestar un libro y ver bajar sus ejemplares', () => {
   it('registra el préstamo y el catálogo muestra un ejemplar menos', () => {
-    const api = Cypress.env('apiUrl');
+    const api = Cypress.expose('apiUrl');
     const ts = Date.now();
 
     cy.request('POST', `${api}/libros`, {

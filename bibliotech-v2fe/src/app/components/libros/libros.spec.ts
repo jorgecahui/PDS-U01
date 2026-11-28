@@ -64,6 +64,20 @@ describe('Libros', () => {
     httpMock.expectNone(url);
   });
 
+  it('ISBN/título/autor con solo espacios: no envía y muestra el error', async () => {
+    await iniciar();
+    component.form.patchValue({ isbn: '   ', titulo: '   ', autor: '   ', ejemplares: 1 });
+
+    component.guardar();
+    fixture.detectChanges();
+
+    expect(component.form.controls.isbn.hasError('required')).toBe(true);
+    expect(component.form.controls.titulo.hasError('required')).toBe(true);
+    expect(component.form.controls.autor.hasError('required')).toBe(true);
+    expect(el().querySelector('#error-isbn')?.textContent).toContain('El ISBN es obligatorio');
+    httpMock.expectNone(url);
+  });
+
   it('ejemplares negativos: no envía y muestra el error', async () => {
     await iniciar();
     component.form.patchValue({ isbn: '333', titulo: 'T', autor: 'A', ejemplares: -1 });

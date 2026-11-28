@@ -1,0 +1,33 @@
+BiblioTech - resumen de pruebas del backend
+Fecha: 28/11/2026
+
+== mvn test (Surefire) ==
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.08 s -- in upeu.bibliotech_v2.BibliotechV2ApplicationTests
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.268 s -- in upeu.bibliotech_v2.mockito.LibroEstudianteServiceTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.300 s -- in upeu.bibliotech_v2.mockito.PrestamoServiceTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in upeu.bibliotech_v2.unitarias.CaminoBasicoTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in upeu.bibliotech_v2.unitarias.EstudianteValidatorTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in upeu.bibliotech_v2.unitarias.LibroValidatorTest
+
+== mvn verify (Failsafe / integracion) ==
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.78 s -- in upeu.bibliotech_v2.integracion.FlujoPrestamoIT
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.180 s -- in upeu.bibliotech_v2.integracion.LibroControllerIT
+
+== JaCoCo (target/site/jacoco/jacoco.csv) ==
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+,upeu.bibliotech_v2,BibliotechV2Application,5,3,0,0,2,1,1,1,1,1
+,upeu.bibliotech_v2.exception,ManejadorExcepciones,0,26,0,0,0,5,0,4,0,4
+,upeu.bibliotech_v2.exception,RecursoNoEncontradoException,0,4,0,0,0,2,0,1,0,1
+,upeu.bibliotech_v2.exception,ReglaNegocioException,0,4,0,0,0,2,0,1,0,1
+,upeu.bibliotech_v2.config,CorsConfig,0,38,0,0,0,5,0,2,0,2
+,upeu.bibliotech_v2.Controller,PrestamoController,0,23,0,0,0,6,0,3,0,3
+,upeu.bibliotech_v2.Controller,EstudianteController,0,14,0,0,0,4,0,2,0,2
+,upeu.bibliotech_v2.Controller,LibroController,0,23,0,0,0,6,0,4,0,4
+,upeu.bibliotech_v2.model,Estudiante,13,39,0,0,6,17,2,9,2,9
+,upeu.bibliotech_v2.model,Prestamo,16,37,0,0,8,15,4,8,4,8
+,upeu.bibliotech_v2.model,Libro,16,44,0,2,8,16,4,10,4,9
+,upeu.bibliotech_v2.service,LibroValidator,0,52,2,14,0,11,2,7,0,1
+,upeu.bibliotech_v2.service,LibroService,0,49,1,5,0,11,1,7,0,5
+,upeu.bibliotech_v2.service,EstudianteService,0,35,1,5,0,9,1,4,0,2
+,upeu.bibliotech_v2.service,PrestamoService,0,148,0,12,0,32,0,10,0,4
+,upeu.bibliotech_v2.service,EstudianteValidator,0,32,1,9,0,7,1,5,0,1

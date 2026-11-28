@@ -34,6 +34,16 @@ describe('Prestamos', () => {
     httpMock.expectNone(r => r.url === `${base}/prestamos`);
   });
 
+  it('no registra un estudiante con nombre o DNI en blanco', () => {
+    component.formEstudiante.patchValue({ nombre: '   ', dni: '   ' });
+
+    component.registrarEstudiante();
+
+    expect(component.formEstudiante.invalid).toBe(true);
+    expect(component.esError()).toBe(true);
+    httpMock.expectNone(`${base}/estudiantes`);
+  });
+
   it('registra un préstamo y muestra su ID', () => {
     component.formPrestamo.patchValue({ estudianteId: 1, libroId: 2 });
 

@@ -1,66 +1,55 @@
-# BibliotechV2fe
+# BiblioTech — Frontend (Angular 22)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.0.
+Interfaz del sistema de biblioteca. Contiene las dos pantallas del producto y sus pruebas de componente, servicio y E2E.
 
-## Development server
+## Pantallas
 
-To start a local development server, run:
+- `/libros`: catálogo y registro de libros (RN-01).
+- `/prestamos`: registro de estudiante (RN-02), registro de préstamo (RN-03) y devolución (RN-04).
 
-```bash
-ng serve
+El backend debe estar en `http://localhost:8080`. Los servicios apuntan a esa URL.
+
+## Ejecutar
+
+```powershell
+npm install
+npx ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abrir `http://localhost:4200`.
 
-## Code scaffolding
+## Pruebas
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+npx ng test --watch=false --coverage
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+En Angular 22 el runner es **Vitest** y la opción de cobertura es `--coverage` (no `--code-coverage`).
 
-```bash
-ng generate --help
+Cobertura actual: **93.67 % de líneas**, **91.56 % de ramas** y 23 pruebas en verde.
+
+## E2E con Cypress
+
+Con el backend y `ng serve` levantados:
+
+```powershell
+npx cypress run
 ```
 
-## Building
+| Flujo | Archivo |
+|---|---|
+| 1. Registrar libro y verlo en la lista | `cypress/e2e/flujo1-libro.cy.ts` |
+| 2. Registrar estudiante y rechazar DNI duplicado | `cypress/e2e/flujo2-estudiante.cy.ts` |
+| 3. Prestar un libro y ver bajar sus ejemplares | `cypress/e2e/flujo3-prestamo.cy.ts` |
 
-To build the project run:
+Cypress 16 usa `expose` para configuración pública. El valor `apiUrl` está en `cypress.config.ts` y se lee con `Cypress.expose('apiUrl')`.
 
-```bash
-ng build
-```
+## Estructura
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-
-## BiblioTech - pruebas del frontend
-
-```
-npx ng test --watch=false --coverage   # pruebas Angular (en esta versión de Angular la opción es --coverage)
-npx cypress run                        # requiere backend en :8080 y `ng serve` en :4200
+```text
+src/app/
+├── components/libros/       # Pantalla 1 + pruebas
+├── components/prestamos/    # Pantalla 2 + pruebas
+├── models/libro.ts
+└── services/                # LibroService, Prestamo, EstudianteService, validadores
 ```

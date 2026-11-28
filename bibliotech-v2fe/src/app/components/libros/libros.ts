@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { LibroService } from '../../services/libro.service';
 import { Libro } from '../../models/libro';
 import { mensajeDeError } from '../../services/mensaje-error';
+import { requeridoSinEspacios } from '../../services/validadores';
 
 @Component({
   selector: 'app-libros',
@@ -20,9 +21,9 @@ export class Libros implements OnInit {
   readonly enviado = signal(false);
 
   readonly form = new FormGroup({
-    isbn: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    titulo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    autor: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    isbn: new FormControl('', { nonNullable: true, validators: [requeridoSinEspacios] }),
+    titulo: new FormControl('', { nonNullable: true, validators: [requeridoSinEspacios] }),
+    autor: new FormControl('', { nonNullable: true, validators: [requeridoSinEspacios] }),
     ejemplares: new FormControl<number | null>(0, { validators: [Validators.required, Validators.min(0)] })
   });
 
@@ -44,9 +45,9 @@ export class Libros implements OnInit {
     }
     const v = this.form.getRawValue();
     const libro: Libro = {
-      isbn: v.isbn,
-      titulo: v.titulo,
-      autor: v.autor,
+      isbn: v.isbn.trim(),
+      titulo: v.titulo.trim(),
+      autor: v.autor.trim(),
       ejemplaresDisponibles: v.ejemplares ?? 0
     };
     this.libroService.registrar(libro).subscribe({
