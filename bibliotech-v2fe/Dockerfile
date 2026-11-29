@@ -16,7 +16,7 @@ COPY . .
 RUN npm run build -- --configuration production
 
 # ---------- Etapa 2: servidor Nginx sin privilegios ----------
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 
 ENV PORT=8080 \
     BACKEND_URL=http://backend:8080
