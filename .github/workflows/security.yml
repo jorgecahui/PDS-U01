@@ -42,9 +42,10 @@ jobs:
         run: |
           curl -sSfL \
             https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 \
-            -o /usr/local/bin/osv-scanner
-          chmod +x /usr/local/bin/osv-scanner
-          osv-scanner --version
+            -o "$RUNNER_TEMP/osv-scanner"
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/osv-scanner" --version
 
       - name: Escanear dependencias del backend y frontend (OSV)
         continue-on-error: true
