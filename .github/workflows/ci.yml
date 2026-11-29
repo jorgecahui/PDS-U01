@@ -1,0 +1,208 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+  workflow_call:
+    inputs:
+      build_images:
+        description: "Construir imágenes Docker de validación (se omite cuando CD ya las publica)."
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: "21"
+  NODE_VERSION: "22"
+
+jobs:
+  backend:
+    name: Backend · Maven verify
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bibliotech_v2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21 + caché Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: bibliotech_v2/pom.xml
+
+      - name: Compilar, probar y medir cobertura
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify
+
+      - name: Publicar reportes del backend
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reports
+          path: |
+            bibliotech_v2/target/site/jacoco/
+            bibliotech_v2/target/surefire-reports/
+            bibliotech_v2/target/failsafe-reports/
+          retention-days: 14
+          if-no-files-found: warn
+
+  frontend:
+    name: Frontend · Angular test + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bibliotech-v2fe
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 22 + caché npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: bibliotech-v2fe/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Pruebas Angular con cobertura
+        run: npm run test:coverage
+
+      - name: Compilar Angular de producción
+        run: npm run build -- --configuration production
+
+      - name: Publicar cobertura y build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-reports
+          path: |
+            bibliotech-v2fe/coverage/
+            bibliotech-v2fe/dist/
+          retention-days: 14
+          if-no-files-found: warn
+
+  quality:
+    name: Quality gate · cobertura >= 80 %
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Descargar reportes del backend
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-reports
+          path: reports/backend
+
+      - name: Descargar cobertura del frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-reports
+          path: reports/frontend
+
+      - name: Verificar cobertura del backend (JaCoCo)
+        run: |
+          XML=$(find reports/backend -name jacoco.xml | head -n 1)
+          node scripts/check-coverage.mjs backend "$XML" 80
+
+      - name: Verificar cobertura del frontend (Clover)
+        run: |
+          CLOVER=$(find reports/frontend -name clover.xml | head -n 1)
+          node scripts/check-coverage.mjs frontend "$CLOVER" 80
+
+  sonar:
+    name: SonarCloud · análisis estático
+    needs: [backend, frontend]
+    if: ${{ vars.SONAR_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout con historial completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Java 21 + caché Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+          cache-dependency-path: bibliotech_v2/pom.xml
+
+      - name: Compilar clases para el análisis
+        working-directory: bibliotech_v2
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -DskipTests compile
+
+      - name: Descargar cobertura JaCoCo
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-reports
+          path: reports/backend
+
+      - name: Copiar jacoco.xml a la ruta esperada
+        run: |
+          mkdir -p bibliotech_v2/target/site/jacoco
+          cp "$(find reports/backend -name jacoco.xml | head -n 1)" bibliotech_v2/target/site/jacoco/jacoco.xml
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docker:
+    name: Docker · imágenes multi-stage
+    needs: [quality]
+    if: ${{ inputs.build_images != false }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Construir imagen del backend (sin publicar)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./bibliotech_v2
+          file: ./bibliotech_v2/Dockerfile
+          push: false
+          tags: bibliotech-backend:ci
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Construir imagen del frontend (sin publicar)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./bibliotech-v2fe
+          file: ./bibliotech-v2fe/Dockerfile
+          push: false
+          tags: bibliotech-frontend:ci
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Validar docker-compose.yml
+        run: docker compose config --quiet
