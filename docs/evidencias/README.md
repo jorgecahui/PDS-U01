@@ -6,8 +6,15 @@ Todos los archivos fueron generados en la estación local (Windows 11, Docker De
 
 | Archivo | Qué demuestra |
 |---|---|
+| `git-flow.txt` | Historial de ramas, merges y tags |
+| `backend-verify-final.txt` | `mvn verify` final: 49 pruebas y JaCoCo check |
+| `frontend-test-final.txt` | 23 pruebas Angular y cobertura |
+| `frontend-build-final.txt` | Build de producción de Angular |
 | `docker-compose-build.txt` | `docker compose up -d --build` construye backend y frontend |
 | `docker-compose-rebuild.txt` | Rebuild posterior a la actualización de dependencias |
+| `docker-build-final.txt` | Rebuild final del backend con versión 1.0.0 |
+| `docker-compose-ps.txt` | Los tres contenedores activos y healthy |
+| `smoke-local.txt` | Health del backend, health del frontend y proxy `/api` |
 | `cypress-compose.txt` | 5/5 flujos Cypress contra el stack en contenedores |
 | `fallo-controlado.txt` | Ejecución roja intencional del job backend |
 | `correccion-verde.txt` | Ejecución verde después de retirar la prueba incorrecta |
