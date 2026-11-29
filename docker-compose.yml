@@ -1,0 +1,84 @@
+name: bibliotech
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: bibliotech-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bibliotech_db}
+      POSTGRES_USER: ${POSTGRES_USER:-bibliotech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bibliotech}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bibliotech} -d ${POSTGRES_DB:-bibliotech_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - bibliotech-net
+
+  backend:
+    build:
+      context: ./bibliotech_v2
+      dockerfile: Dockerfile
+    image: bibliotech-backend:local
+    container_name: bibliotech-backend
+    restart: unless-stopped
+    init: true
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-bibliotech_db}
+      DB_USER: ${POSTGRES_USER:-bibliotech}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-bibliotech}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      APP_VERSION: 1.0.0
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    networks:
+      - bibliotech-net
+
+  frontend:
+    build:
+      context: ./bibliotech-v2fe
+      dockerfile: Dockerfile
+    image: bibliotech-frontend:local
+    container_name: bibliotech-frontend
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "${FRONTEND_PORT:-4200}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - bibliotech-net
+
+networks:
+  bibliotech-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    name: bibliotech-postgres-data
