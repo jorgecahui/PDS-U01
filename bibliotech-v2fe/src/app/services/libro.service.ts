@@ -2,11 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Libro } from '../models/libro';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class LibroService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/libros';
+  private readonly apiUrl = `${environment.apiUrl}/libros`;
 
   listar(): Observable<Libro[]> {
     return this.http.get<Libro[]>(this.apiUrl);

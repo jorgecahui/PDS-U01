@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.angular/
+.idea/
+.vscode/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+.git/
+.gitignore
+Dockerfile
+README.md

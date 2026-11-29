@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>upeu</groupId>
 	<artifactId>bibliotech_v2</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
 	<name/>
 	<description/>
 	<url/>
@@ -41,6 +41,10 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
 		<dependency>
@@ -120,9 +124,59 @@
 							<goal>report</goal>
 						</goals>
 					</execution>
+					<!-- Quality gate local: exige al menos 80 % de líneas cubiertas. -->
+					<execution>
+						<id>check-coverage</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>0.80</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!--
+			Escaneo OWASP de dependencias. No se activa por defecto porque descarga
+			la base NVD (varios cientos de MB). Uso:
+			  ./mvnw -Psecurity org.owasp:dependency-check-maven:check
+			El reporte queda en target/dependency-check-report.html.
+		-->
+		<profile>
+			<id>security</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.owasp</groupId>
+						<artifactId>dependency-check-maven</artifactId>
+						<version>13.0.0</version>
+						<configuration>
+							<failBuildOnCVSS>9</failBuildOnCVSS>
+							<format>HTML</format>
+							<format>JSON</format>
+							<outputDirectory>${project.build.directory}/dependency-check</outputDirectory>
+							<nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

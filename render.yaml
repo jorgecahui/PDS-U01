@@ -1,0 +1,60 @@
+# Blueprint de Render: PostgreSQL + backend + frontend, con HTTPS automático.
+# Crear el Blueprint desde Render > New > Blueprint y apuntar a este repositorio.
+# Los nombres de servicio deben coincidir con la URL interna del frontend.
+databases:
+  - name: bibliotech-db
+    plan: free
+    databaseName: bibliotech
+    user: bibliotech
+    region: oregon
+
+services:
+  - type: web
+    name: bibliotech-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: ./bibliotech_v2
+    dockerfilePath: ./bibliotech_v2/Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: false
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: bibliotech-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: bibliotech-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: bibliotech-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: bibliotech-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: bibliotech-db
+          property: password
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: https://bibliotech-web.onrender.com
+      - key: APP_VERSION
+        value: 1.0.0
+
+  - type: web
+    name: bibliotech-web
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerContext: ./bibliotech-v2fe
+    dockerfilePath: ./bibliotech-v2fe/Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: false
+    envVars:
+      - key: BACKEND_URL
+        value: http://bibliotech-api:8080

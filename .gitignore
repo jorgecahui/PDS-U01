@@ -1,0 +1,27 @@
+# Entorno local
+.env
+.env.*
+!.env.example
+!.env.prod.example
+.env.prod
+
+# Logs y temporales
+*.log
+logs/
+tmp/
+
+# Reportes pesados de JMeter (se versiona el JTL de la corrida oficial y el resumen)
+performance/reporte/
+performance/*.jtl
+!performance/resultados.jtl
+performance/jmeter.log
+
+# Sistemas operativos / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Cobertura / build (los .gitignore de cada proyecto ya los cubren)
+coverage/
+dist/

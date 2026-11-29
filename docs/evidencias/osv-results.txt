@@ -1,0 +1,43 @@
+
+Total 10 packages affected by 35 known vulnerabilities (0 Critical, 14 High, 16 Medium, 5 Low, 0 Unknown) from 1 ecosystem.
+35 vulnerabilities can be fixed.
+
++-------------------------------------+------+-----------+------------------------------------+---------+---------------+-----------------------------------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE                            | VERSION | FIXED VERSION | SOURCE                            |
++-------------------------------------+------+-----------+------------------------------------+---------+---------------+-----------------------------------+
+| https://osv.dev/GHSA-57xq-rjx2-v5xh | 8.2  | npm       | @angular/router                    | 22.2.0  | 22.2.1        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-62vg-58rm-qff7 | 8.2  | npm       | @angular/router                    | 22.2.0  | 22.2.1        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-46jr-4wx8-v453 | 7.5  | npm       | @modelcontextprotocol/server (dev) | 2.0.0   | 2.3.0         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-f897-62hf-6gxq | 7.5  | npm       | @modelcontextprotocol/server (dev) | 2.0.0   | 2.1.0         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-jm63-cq47-j5jp | 7.7  | npm       | @modelcontextprotocol/server (dev) | 2.0.0   | 2.3.0         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-rvq5-wwqv-78pq | 6.8  | npm       | @modelcontextprotocol/server (dev) | 2.0.0   | 2.3.0         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-333x-w4r6-6crp | 3.7  | npm       | fast-uri (dev)                     | 3.1.8   | 3.1.9         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-w74x-v6f9-j3xg | 6.1  | npm       | fast-uri (dev)                     | 3.1.8   | 3.1.9         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-wjr9-j795-jxcr | 4.8  | npm       | fast-uri (dev)                     | 3.1.8   | 3.1.9         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-xhq7-xmqj-769h | 3.7  | npm       | fast-uri (dev)                     | 3.1.8   | 3.1.9         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-6pq8-jhm2-2vcw | 6.3  | npm       | qs (dev)                           | 6.16.0  | 6.16.1        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-68fv-2mgg-jv7q | 8.7  | npm       | source-map-js (dev)                | 1.2.1   | 1.2.2         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-3f7j-7jwc-fxfj | 7.8  | npm       | systeminformation (dev)            | 5.33.13 | 5.33.16       | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-4vjg-vx72-qq4g | 3.3  | npm       | systeminformation (dev)            | 5.33.13 | 5.33.14       | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-2m5v-pch6-74hx | 7.4  | npm       | undici (dev)                       | 8.11.2  | 8.12.2        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-4qv8-2p9j-2685 | 5.9  | npm       | undici (dev)                       | 8.11.2  | 8.12.2        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-4w7w-5xrc-9h26 | 7.4  | npm       | undici (dev)                       | 8.11.2  | 8.12.2        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-55wc-3pg8-jfw6 | 5.9  | npm       | undici (dev)                       | 8.11.2  | 8.12.2        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-9fm3-97px-rjf6 | 5.9  | npm       | undici (dev)                       | 8.11.2  | 8.12.2        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-f72v-6w45-q472 | 5.9  | npm       | undici (dev)                       | 8.11.2  | 8.12.2        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-qrxm-fqhp-jwvm | 7.5  | npm       | undici (dev)                       | 8.11.2  | 8.12.2        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-xjj6-f33q-929c | 7.5  | npm       | undici (dev)                       | 8.11.2  | 8.12.2        | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-587h-7wmj-h5pm | 7.5  | npm       | vite (dev)                         | 8.3.0   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-698v-4r3x-3vcv | 6.3  | npm       | vite (dev)                         | 8.3.0   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-9jrq-w75r-8gcw | 2.1  | npm       | vite (dev)                         | 8.3.0   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-r825-w8mm-5pxw | 6.3  | npm       | vite (dev)                         | 8.3.0   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-rq7h-c2jc-7f22 | 6.3  | npm       | vite (dev)                         | 8.3.0   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-vfpm-58rq-9qcg | 6.3  | npm       | vite (dev)                         | 8.3.0   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-587h-7wmj-h5pm | 7.5  | npm       | vite (dev)                         | 8.3.1   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-698v-4r3x-3vcv | 6.3  | npm       | vite (dev)                         | 8.3.1   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-9jrq-w75r-8gcw | 2.1  | npm       | vite (dev)                         | 8.3.1   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-r825-w8mm-5pxw | 6.3  | npm       | vite (dev)                         | 8.3.1   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-rq7h-c2jc-7f22 | 6.3  | npm       | vite (dev)                         | 8.3.1   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-vfpm-58rq-9qcg | 6.3  | npm       | vite (dev)                         | 8.3.1   | 8.3.3         | bibliotech-v2fe/package-lock.json |
+| https://osv.dev/GHSA-mrhx-c7xc-m3w5 | 8.2  | npm       | zod                                | 4.6.5   | 4.6.6         | bibliotech-v2fe/package-lock.json |
++-------------------------------------+------+-----------+------------------------------------+---------+---------------+-----------------------------------+
