@@ -1,0 +1,132 @@
+name: bibliotech-prod
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: bibliotech-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - bibliotech-net
+
+  backend-blue:
+    profiles: ["blue"]
+    image: ghcr.io/${GHCR_OWNER}/pds-u01-backend:${IMAGE_TAG:-latest}
+    container_name: bibliotech-backend-blue
+    restart: unless-stopped
+    init: true
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_CORS_ALLOWED_ORIGINS: https://${DOMAIN}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      PORT: 8080
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    networks:
+      - bibliotech-net
+
+  backend-green:
+    profiles: ["green"]
+    image: ghcr.io/${GHCR_OWNER}/pds-u01-backend:${IMAGE_TAG:-latest}
+    container_name: bibliotech-backend-green
+    restart: unless-stopped
+    init: true
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_CORS_ALLOWED_ORIGINS: https://${DOMAIN}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      PORT: 8080
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    networks:
+      - bibliotech-net
+
+  frontend:
+    image: ghcr.io/${GHCR_OWNER}/pds-u01-frontend:${IMAGE_TAG:-latest}
+    container_name: bibliotech-frontend
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      # Caddy enruta /api directamente; este valor es el fallback del Nginx interno.
+      BACKEND_URL: http://backend-blue:8080
+    depends_on:
+      backend-blue:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - bibliotech-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: bibliotech-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/caddy/upstream.caddy:/etc/caddy/upstream.caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - bibliotech-net
+
+networks:
+  bibliotech-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    name: bibliotech-postgres-data
+  caddy_data:
+    name: bibliotech-caddy-data
+  caddy_config:
+    name: bibliotech-caddy-config

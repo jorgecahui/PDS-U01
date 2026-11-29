@@ -1,0 +1,263 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Tag de imagen a desplegar (ej. v1.0.0). Vacío = construir desde el commit actual."
+        required: false
+        type: string
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BACKEND: pds-u01-backend
+  IMAGE_FRONTEND: pds-u01-frontend
+
+jobs:
+  # Reutiliza exactamente el mismo pipeline de integración continua.
+  ci:
+    name: CI previa
+    uses: ./.github/workflows/ci.yml
+    with:
+      build_images: false
+    secrets: inherit
+
+  publish:
+    name: Publicar imágenes en GHCR
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta-backend.outputs.version }}
+      backend_tags: ${{ steps.meta-backend.outputs.tags }}
+      frontend_tags: ${{ steps.meta-frontend.outputs.tags }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Normalizar propietario a minúsculas (GHCR lo exige)
+        run: echo "OWNER_LC=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login en GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Metadatos de la imagen del backend
+        id: meta-backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.OWNER_LC }}/${{ env.IMAGE_BACKEND }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+            type=raw,value=${{ inputs.image_tag }},enable=${{ inputs.image_tag != '' }}
+
+      - name: Metadatos de la imagen del frontend
+        id: meta-frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.OWNER_LC }}/${{ env.IMAGE_FRONTEND }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+            type=raw,value=${{ inputs.image_tag }},enable=${{ inputs.image_tag != '' }}
+
+      - name: Construir y publicar backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./bibliotech_v2
+          file: ./bibliotech_v2/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ steps.meta-backend.outputs.tags }}
+          labels: ${{ steps.meta-backend.outputs.labels }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Construir y publicar frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./bibliotech-v2fe
+          file: ./bibliotech-v2fe/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ${{ steps.meta-frontend.outputs.tags }}
+          labels: ${{ steps.meta-frontend.outputs.labels }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Resumen de imágenes publicadas
+        run: |
+          {
+            echo "### Imágenes publicadas"
+            echo ""
+            echo "**Backend**"
+            echo '```'
+            echo "${{ steps.meta-backend.outputs.tags }}"
+            echo '```'
+            echo "**Frontend**"
+            echo '```'
+            echo "${{ steps.meta-frontend.outputs.tags }}"
+            echo '```'
+            echo "Versión desplegable: \`${{ steps.meta-backend.outputs.version }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------------------
+  # Opción A (recomendada para el curso): Render + HTTPS automático.
+  # Configurar los secrets RENDER_DEPLOY_HOOK_BACKEND / RENDER_DEPLOY_HOOK_FRONTEND
+  # y las variables PUBLIC_BACKEND_URL / PUBLIC_FRONTEND_URL.
+  # ---------------------------------------------------------------------------
+  deploy-render:
+    name: Desplegar en Render
+    needs: publish
+    if: ${{ vars.DEPLOY_TARGET != 'vps' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_FRONTEND_URL }}
+    steps:
+      - name: Disparar despliegue del backend
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_BACKEND no configurado; se omite el despliegue del backend."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" -o /dev/null
+          echo "Backend: despliegue disparado."
+
+      - name: Disparar despliegue del frontend
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_FRONTEND no configurado; se omite el despliegue del frontend."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" -o /dev/null
+          echo "Frontend: despliegue disparado."
+
+      - name: Esperar backend público (HTTPS)
+        env:
+          URL: ${{ vars.PUBLIC_BACKEND_URL }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "::notice::PUBLIC_BACKEND_URL no configurado; no se verifica la URL."
+            exit 0
+          fi
+          for i in $(seq 1 36); do
+            if curl -fsS --max-time 10 "$URL/actuator/health" | grep -q '"status":"UP"'; then
+              echo "Backend disponible en $URL"
+              exit 0
+            fi
+            echo "Intento $i/36: backend aún no responde..."
+            sleep 10
+          done
+          echo "::error::El backend no respondió en 6 minutos."
+          exit 1
+
+      - name: Esperar frontend público (HTTPS)
+        env:
+          URL: ${{ vars.PUBLIC_FRONTEND_URL }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "::notice::PUBLIC_FRONTEND_URL no configurado; no se verifica la URL."
+            exit 0
+          fi
+          for i in $(seq 1 36); do
+            if curl -fsS --max-time 10 "$URL/healthz" | grep -q 'ok'; then
+              echo "Frontend disponible en $URL"
+              exit 0
+            fi
+            echo "Intento $i/36: frontend aún no responde..."
+            sleep 10
+          done
+          echo "::error::El frontend no respondió en 6 minutos."
+          exit 1
+
+      - name: Verificar que el frontend consume al backend
+        env:
+          URL: ${{ vars.PUBLIC_FRONTEND_URL }}
+        run: |
+          if [ -z "$URL" ]; then
+            exit 0
+          fi
+          curl -fsS --max-time 20 "$URL/api/libros" > /dev/null
+          echo "Proxy /api -> backend funcionando."
+
+  # ---------------------------------------------------------------------------
+  # Opción B (avanzada): VPS propio con Docker Compose + Caddy (blue-green).
+  # Configurar DEPLOY_TARGET=vps y los secrets VPS_HOST, VPS_USER, VPS_SSH_KEY.
+  # ---------------------------------------------------------------------------
+  deploy-vps:
+    name: Desplegar en VPS (blue-green)
+    needs: publish
+    if: ${{ vars.DEPLOY_TARGET == 'vps' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_FRONTEND_URL }}
+    steps:
+      - name: Desplegar por SSH con rollback automático
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          script: |
+            cd /opt/bibliotech
+            git fetch --tags --prune
+            git checkout main
+            # El script de despliegue modifica el estado de Caddy; se descarta antes de actualizar.
+            git checkout -- deploy/caddy || true
+            git pull --ff-only
+            ./scripts/deploy.sh "${{ needs.publish.outputs.version }}"
+
+  summary:
+    name: Resumen del despliegue
+    needs: [publish, deploy-render, deploy-vps]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Escribir resumen
+        run: |
+          {
+            echo "## Pipeline CD"
+            echo ""
+            echo "| Elemento | Valor |"
+            echo "|---|---|"
+            echo "| Versión | \`${{ needs.publish.outputs.version }}\` |"
+            echo "| Backend | \`${{ needs.publish.outputs.backend_tags }}\` |"
+            echo "| Frontend | \`${{ needs.publish.outputs.frontend_tags }}\` |"
+            echo "| Render | ${{ needs.deploy-render.result }} |"
+            echo "| VPS | ${{ needs.deploy-vps.result }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
