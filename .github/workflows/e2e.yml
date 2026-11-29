@@ -1,0 +1,79 @@
+name: E2E
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 1" # lunes 07:00 UTC, después del escaneo de seguridad
+
+permissions:
+  contents: read
+
+jobs:
+  cypress:
+    name: Cypress sobre Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar variables de entorno
+        run: cp .env.example .env
+
+      - name: Levantar backend, frontend y PostgreSQL
+        run: docker compose up -d --build
+
+      - name: Esperar a que el backend esté saludable
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
+              echo "Backend listo"; exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs --tail=120
+          exit 1
+
+      - name: Esperar al frontend
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:4200/healthz | grep -q ok; then
+              echo "Frontend listo"; exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs --tail=120
+          exit 1
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: bibliotech-v2fe/package-lock.json
+
+      - name: Instalar dependencias y Cypress
+        working-directory: bibliotech-v2fe
+        run: npm ci --no-audit --no-fund
+
+      - name: Ejecutar Cypress
+        working-directory: bibliotech-v2fe
+        run: npx cypress run --config baseUrl=http://localhost:4200
+
+      - name: Guardar capturas y videos si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-artifacts
+          path: |
+            bibliotech-v2fe/cypress/screenshots/
+            bibliotech-v2fe/cypress/videos/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Logs de contenedores si falla
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+
+      - name: Apagar el stack
+        if: always()
+        run: docker compose down -v
