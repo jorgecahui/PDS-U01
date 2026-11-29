@@ -1,0 +1,47 @@
+﻿=== git log --graph --oneline --all --decorate ===
+*   53373f8 (HEAD -> develop) merge: sync main after v1.0.0 release
+|\  
+| *   af72a5c (tag: v1.0.0, main) release: BiblioTech v1.0.0 - CI/CD pipeline and container deployment
+| |\  
+| | * d696692 (release/v1.0.0) chore(release): v1.0.0 report, pipeline documentation and version bump
+| |/  
+|/|   
+* |   78d474f merge: performance testing and security findings
+|\ \  
+| * | a345a57 (feature/rendimiento-seguridad) test(perf): add JMeter plan, results and dependency security report
+|/ /  
+* |   fd7cc0e merge: CD, Render blueprint and blue-green VPS deployment
+|\ \  
+| * | 1f46ef3 (feature/cd-despliegue) feat(cd): publish versioned images and deploy with HTTPS and rollback
+|/ /  
+* |   22687a9 merge: containerization and local Compose stack
+|\ \  
+| * | b58b54c (feature/contenedores) feat(containers): add multi-stage images, profiles and Compose stack
+|/ /  
+* |   e97dfd8 merge: CI pipeline and quality gates
+|\ \  
+| * | 8fb4834 (feature/ci-pipeline) ci: add GitHub Actions pipeline, coverage gates and security scans
+|/ /  
+* |   19236e6 merge: Git Flow policy and review process
+|\ \  
+| |/  
+|/|   
+| * 0c30287 (feature/gitflow-politicas) docs: add Git Flow policy, PR template and contribution guide
+|/  
+* 5cc133f (origin/main) U1
+* c02a5ca backend y frontend
+
+=== git branch -a ===
+* develop
+  feature/cd-despliegue
+  feature/ci-pipeline
+  feature/contenedores
+  feature/gitflow-politicas
+  feature/rendimiento-seguridad
+  main
+  release/v1.0.0
+  remotes/origin/main
+
+=== git tag -n ===
+v1.0.0          BiblioTech 1.0.0 - Unidad 2
+
