@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     mvn -B -q clean package -DskipTests
 
 # ---------- Etapa 2: imagen de ejecución mínima ----------
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine AS runtime
 
 RUN apk add --no-cache curl \
     && addgroup -S spring \
