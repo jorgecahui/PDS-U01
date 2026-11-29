@@ -106,13 +106,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Descargar reportes del backend
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: backend-reports
           path: reports/backend
 
       - name: Descargar cobertura del frontend
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: frontend-reports
           path: reports/frontend
@@ -156,7 +156,7 @@ jobs:
           ./mvnw -B -DskipTests compile
 
       - name: Descargar cobertura JaCoCo
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: backend-reports
           path: reports/backend
