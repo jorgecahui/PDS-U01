@@ -62,7 +62,7 @@ jobs:
 
       - name: Metadatos de la imagen del backend
         id: meta-backend
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.OWNER_LC }}/${{ env.IMAGE_BACKEND }}
           tags: |
@@ -74,7 +74,7 @@ jobs:
 
       - name: Metadatos de la imagen del frontend
         id: meta-frontend
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ env.OWNER_LC }}/${{ env.IMAGE_FRONTEND }}
           tags: |
