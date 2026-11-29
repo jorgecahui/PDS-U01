@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface PrestamoResp {
   id: number;
@@ -13,7 +14,7 @@ export interface PrestamoResp {
 export class Prestamo {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/prestamos';
+  private readonly apiUrl = `${environment.apiUrl}/prestamos`;
 
   registrarPrestamo(estudianteId: number, libroId: number): Observable<PrestamoResp> {
     const params = new HttpParams()
